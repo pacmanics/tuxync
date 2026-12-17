@@ -1,0 +1,2 @@
+# The release tree contains the public README, license and built-in manual.
+*.md export-ignore

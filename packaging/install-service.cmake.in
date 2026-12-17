@@ -1,0 +1,12 @@
+# The install step may override the prefix selected at configure time.
+set(service_bin "@CMAKE_INSTALL_BINDIR@")
+cmake_path(ABSOLUTE_PATH service_bin BASE_DIRECTORY "${CMAKE_INSTALL_PREFIX}" NORMALIZE)
+if(service_bin MATCHES "[\r\n]")
+    message(FATAL_ERROR "Unsupported newline in service executable path")
+endif()
+string(REPLACE "\\" "\\\\" service_bin "${service_bin}")
+string(REPLACE "\"" "\\\"" service_bin "${service_bin}")
+string(REPLACE "%" "%%" service_bin "${service_bin}")
+string(REPLACE "$" "$$" service_bin "${service_bin}")
+configure_file("@CMAKE_CURRENT_SOURCE_DIR@/packaging/tuxync.service.in"
+               "@CMAKE_CURRENT_BINARY_DIR@/tuxync.service" @ONLY)

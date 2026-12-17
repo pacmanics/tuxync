@@ -1,0 +1,11 @@
+[Desktop Entry]
+Type=Application
+Name=Tuxync
+GenericName=Multi-computer software KVM
+Comment=Multi-computer software KVM for Linux – share a keyboard, mouse, clipboard and files over Wi-Fi or Ethernet
+Keywords=KVM;Wireless KVM;File sharing;Clipboard;Keyboard;Mouse;LAN;
+Exec=tuxync
+Icon=tuxync
+Terminal=false
+Categories=Network;
+StartupWMClass=tuxync

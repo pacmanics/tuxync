@@ -1,0 +1,13 @@
+FROM docker.io/library/debian:12@sha256:bcaa875e17c4f1b71b5713e1ae5ae9ae71d1c4613ddd356fce7a6f5c27b6a82e
+ENV DEBIAN_FRONTEND=noninteractive
+RUN apt-get update -o APT::Update::Error-Mode=any && apt-get install -y --no-install-recommends \
+    build-essential pkg-config cmake ninja-build qt6-base-dev qt6-wayland libqt6svg6-dev \
+    openssl libxi-dev libxres-dev libxcb1-dev libxtst-dev libx11-dev libx11-xcb-dev \
+    meson python3-jinja2 libevdev-dev libxkbcommon-dev libglib2.0-dev libwayland-dev \
+    libxkbcommon-x11-0 libxcb-cursor0 ca-certificates curl
+WORKDIR /build
+RUN curl -fsSLo libei.tar.bz2 https://deb.debian.org/debian/pool/main/libe/libei/libei_1.3.901.orig.tar.bz2 && \
+    echo 'ecf41a071a38d712da633b579d8afbbf2ca134cbe0ab2162172f79941ae39e81  libei.tar.bz2' | sha256sum -c && \
+    tar -xf libei.tar.bz2 && \
+    meson setup ei-build libei-1.3.901 --prefix=/usr -Dtests=disabled -Dliboeffis=disabled --buildtype=release --wrap-mode=nodownload && \
+    meson install -C ei-build && ldconfig

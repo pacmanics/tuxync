@@ -1,0 +1,268 @@
+# Devices
+## Pair your first computer
+
+1. On the computer with the keyboard and mouse, choose **Main system**. On the other computer, choose **Subsystem**. You can change the role under **Settings → Preferences**.
+2. Connect both computers to the same local network. Keep the subsystem window open. On the main system, click **Add device**, select the computer and click **Pair**. If discovery is blocked, enter the subsystem's IPv4 address and TCP port from **Settings → Network**.
+3. Compare **both groups of characters** on both screens. Approve on both computers only when the groups match and you initiated the connection.
+4. Open **Displays** on the main system. The first subsystem starts to the right. Release any held keys or mouse buttons before crossing the shared edge.
+
+## Add more computers
+
+Repeat **Add device** for each subsystem. Select a result to fill in its address and port, then choose **Pair**. You can also double-click a result or enter a hostname or IPv4 address and press Enter. Use the actual TCP port shown on the subsystem. A main system can control several subsystems. Each subsystem accepts one connected main system at a time.
+
+Choose **No** for an unexpected request or a code mismatch. If approval expires, start again with **Add device**. A familiar name alone does not verify a computer.
+
+## Return to the main system
+
+Move back across a shared edge or press the function key shown at the top of the main window (normally **F12**). The key works while controlling a subsystem. It releases remote input and returns the pointer to the center of the original main display. Change it in **Settings → Preferences → Emergency Return**.
+
+## Manage a connection
+
+**Computer** shows the hostname reported after pairing and any local alias. **IP address** shows the address of the connection or the last known address when offline. **Round trip** measures network response time. **Identity** shows the first characters of the trusted certificate fingerprint. Hover to see the full fingerprint.
+
+Select a row, edit **Device name** and press Enter to save a local alias. The remote hostname stays unchanged. **Online** means the control connection is up. **Offline** means it is disconnected. **Paused** means automatic reconnection is suspended.
+
+Under **Allow for this device**, choose what this computer may share with the selected peer. A check mark grants permission for that computer. The corresponding feature must also be on under **Settings → Sharing** on both computers.
+
+**Keyboard and mouse** allows input control. **Files** allows sending and receiving files. **Clipboard** allows text, formatted text and images. Pasting files also requires **Files**. **Direct file sharing** adds dragging across a screen edge and, with clipboard sync enabled, automatic sending on a screen switch. See **Files** in this guide for the full checklist.
+
+**Pause** keeps the pairing for later. **Resume** permits reconnection. **Revoke** removes local trust and requires a new pairing for future access. Review trust on the other computer too.
+
+# Displays
+## Arrange screens and switch computers
+
+1. On the main system, open **Displays**. Use **Identify local displays** to show local connector names.
+2. Drag a subsystem display within 14 view pixels of a neighboring edge to snap it into place. Displays cannot overlap. Only the shared part of the edge allows switching. Gaps block movement. Local displays follow the desktop's own settings.
+3. Double-click a subsystem display for exact coordinates and virtual size. Use the wheel to zoom. Select **Apply layout** to save. **Reload** discards unsaved edits.
+4. Move through the shared edge without holding keys or buttons. Keyboard input follows the active computer. Cross back to return.
+
+In the exact bounds dialog, **Left** and **Top** position the upper-left corner. Use negative values to place screens left of or above the workspace origin. **Width** and **Height** change the virtual area used for movement and edge matching. The physical screen resolution stays unchanged. Set physical rotation and resolution in your desktop display settings.
+
+**Arrange in a row** clears custom bounds immediately. For exact gaps or offsets use the double-click dialog. Overlapping manual bounds are rejected.
+
+## When a menu blocks switching
+
+A main-system menu can reserve the keyboard or mouse. Close it with Esc and move through the edge again. With the optional **Tuxync Menu Handoff** extension enabled on Cinnamon 6.8, a blocked crossing asks the standard application menu on the main system to close. Other menus and dialogs may still need manual dismissal. Subsystem menus stay open when you return.
+
+## Pointer speed
+
+Pointer speed follows the main display you left. The same movement covers the same fraction of each display’s shorter edge. For example, a movement of 108 pixels on a 1920 × 1080 display covers 144 pixels on a 2560 × 1440 display. Both are one tenth of the shorter edge. Tuxync keeps fractional movement between events so small movements still register. Physical distance depends on monitor size and scaling.
+
+If the network silently stops responding, Tuxync checks for missing replies during remote control and releases input automatically. Update both computers for recovery on both sides. **F12** is the default emergency return key. If you changed it, use the key shown in **Settings → Preferences**. The main window shows the current shortcut as **F12 = Emergency Return** when the default is active.
+
+## Avoid accidental switches
+
+Open **Displays → Advanced switching** on the main system. Changes take effect when you click **Save**. Choose **Restore Defaults** and then **Save** to undo adjustments.
+
+**Next computer** is optional on an X11 main system. The default is **Off**. Pick a free function key, then press and release it alone with all mouse buttons up. This moves the pointer to the center of the next computer’s first display, even across a gap. Computers follow the layout from left to right, then top to bottom. After the last available computer you return home. The shortcut is reserved while a permitted subsystem is ready. If another application owns it, choose a different key. Setting Emergency Return to the same key disables Next computer. This shortcut stays local when you export preferences.
+
+**Mouse movements to switch** counts consecutive mouse movement reports at the shared edge. The default is **2**. Set it to **1** for an immediate switch. One continuous push can generate several reports. You do not have to lift the mouse or click. Higher values require more movement and the effect depends on your mouse’s polling rate.
+
+**Blocked area at each end** reserves space at both ends of the shared edge. The default is **0 px**, so the entire shared edge works. If two displays share 500 pixels vertically, setting **20 px** blocks the top and bottom 20 pixels, leaving 460 pixels for switching. For displays stacked vertically, it blocks the left and right ends. A value of half the shared length or more blocks that crossing completely.
+
+## Back up a display arrangement
+
+**Apply layout** saves the arrangement on this computer. No backup file is needed for normal use.
+
+In **Displays → Layout backup**, choose **Save a copy** to write the arrangement shown in the editor to a JSON file. It contains display identifiers and geometry. Your secret key stays on this computer.
+
+Choose **Restore from file** to preview a copy. Select **Apply layout** to keep it or **Reload** to return to the last saved arrangement.
+
+# Sharing
+## Why two sets of permissions?
+
+On a new installation, **Keyboard and mouse**, **File transfers** and **Clipboard sync** are on in **Settings → Sharing**. Pairing allows input only. To share files or clipboard contents, select the other computer in **Devices** and grant the matching permission on both computers. **Devices → Allow for this device** limits access to individual computers. Both checks apply at both ends. Turning a global switch back on restores access for all peers that still have permission. Review the device list first.
+
+## Wayland subsystem
+
+Pair the computers and enable keyboard and mouse for the main system. On the connected Wayland subsystem, choose **Settings → Sharing → Allow Wayland input**. Approve both keyboard and pointer control in the desktop dialog. Tuxync requests no screen video. When both computers use Wayland, allow input on the subsystem before enabling capture on the main system.
+
+**Stop Wayland input** ends desktop access. Reconnect and allow input again after a disconnect or display change. A compatible RemoteDesktop portal must provide mapped absolute pointer input through EIS. If your desktop lacks this capability, use X11 for input. File transfers have separate permissions.
+
+## Wayland main system
+
+On a Wayland main system, pair a subsystem and allow keyboard and mouse on both computers. In **Displays**, make the screens touch and apply the arrangement. Open **Settings → Sharing → Enable Wayland capture** and approve keyboard and pointer access in the desktop dialog. Use **Stop Wayland capture** to end that session. X11 users can skip this step.
+
+This experimental mode requires an InputCapture portal. The desktop decides when to capture the pointer and where to place it on return. Press your emergency key (normally **F12**) to return. If the screen layout, connected computers or portal permissions change, check the status and enable capture again. If the portal refuses access or reports different display geometry, use an X11 session. For files, use **Choose files**. Direct drag and automatic file paste require X11 on both computers.
+
+## Keyboard and mouse
+
+**Keyboard and mouse** needs permission under **Devices** and the keyboard and mouse setting under **Settings → Sharing**. For Wayland, grant the desktop permissions described above. Use matching keyboard layouts when possible.
+
+**Use input only** turns on input and turns off clipboard and files globally on this computer. It preserves the individual permissions.
+
+# Clipboard
+## What did you copy?
+
+**Text or a screenshot** — One switch shares plain text, formatted text and images. In Spectacle, choose **Copy Image**. Paste into a chat or image editor that accepts pictures. You do not need to save a file.
+
+**A saved file** — Selecting a screenshot on the desktop and pressing **Ctrl+C** copies a file. Follow the checklist under **Files**. The same steps work for regular files of any type, including photos, documents, archives and AppImages.
+
+## Share a screenshot with another computer
+
+1. On **both** computers, open **Devices**, select the other computer and check **Clipboard**.
+2. On both computers, open **Settings → Sharing** and enable **Clipboard sync**.
+3. Return to **Devices**. Check that **Images and screenshots** appears under **Shared clipboard**.
+4. Copy a new screenshot in Spectacle. On the other computer, focus a chat or image editor and press **Ctrl+V**.
+
+## If paste shows the previous clipboard contents
+
+Copy again after both computers are connected and the permissions match. Tuxync only sends new selections. If plain text works but a picture does not, try a smaller screenshot or a different destination application.
+
+Tuxync sends images as PNG. Text and images share an 8 MiB limit per selection. For larger pictures, save a file and follow the **Files** guide.
+
+Text and images can reach every permitted computer without a screen switch. Other clipboard managers may retain copies. To send files without sharing clipboard data, turn off clipboard synchronization and use **Choose files** or drag and drop.
+
+# Files
+## File sharing checklist for both computers
+
+Open this checklist from **Settings → Sharing → File sharing guide**. Start with the first step and stop when you have the features you need. Repeat the steps on **both** computers.
+
+1. **Manual send** — In **Devices**, select the other computer and check **Files**. In **Settings → Sharing**, check **File transfers**.
+2. **Drag and drop** — Also check **Keyboard and mouse** and **Direct file sharing** in Devices. Enable **Keyboard and mouse** in Sharing.
+3. **Ctrl+C and Ctrl+V across screens** — Also check **Clipboard** in Devices. In Sharing, enable **Clipboard sync**.
+
+For manual clipboard transfers without automatic sending, use step 1 and the clipboard settings in step 3. Leave **Direct file sharing** off and choose **Send and copy** in Devices.
+
+## Send files or a folder
+
+1. On both computers, open **Devices** and select the other computer.
+2. Check **Files** for that computer. Open **Settings → Sharing** and allow file transfers on both machines.
+3. On the receiver, open **Settings → Sharing** and choose **Change** next to **Save to**. Select a private folder with enough space. Files from permitted peers are accepted automatically when both permissions are enabled.
+4. On the sender, return to **Devices**. Use **Choose files** for one or more files, **Choose folder** for a directory, or drop local items into the transfer area. Check the recipient and confirm.
+5. Wait for verification, then click **Open folder** under **Settings → Sharing** at the destination.
+
+While a transfer is active, Devices shows its direction, current item, bytes, speed and queued entries. The time estimate appears after data starts moving. A folder’s progress includes its contents. **Cancel transfers** stops active transfers and clears pending files. Completed items remain on disk.
+
+If the folder button is disabled while individual files work, update the other computer. Existing names are refused. Rename the file or choose another folder to retry. Empty folders are preserved. Each manual folder appears under its original name after verification. An existing folder is never merged or replaced.
+
+**Include hidden contents in selected folders** applies to one manual transfer. Leave it off unless you have checked for private files such as credentials. Automatic copy and direct dragging exclude hidden items. Symbolic links are always skipped. Permissions, ownership and timestamps are not preserved.
+
+## Drag and drop between computers
+
+In **Settings → Sharing**, enable input and file transfers. In **Devices**, select the other computer and check **Keyboard and mouse**, **Files** and **Direct file sharing** on both ends. Clipboard sharing can stay off.
+
+1. Open a destination folder or use a desktop that accepts file drops. For example, on Cinnamon you can drag a saved screenshot from one desktop to the other. A wallpaper without a desktop icon manager cannot receive files.
+2. Hold the left mouse button on the file, drag across the shared edge and release over empty space in the folder or on the desktop. Keep the destination visible during transfer.
+3. After verification, choose **Copy here** within 30 seconds. Dolphin can show its own action menu too. Choose **Copy Here** there.
+
+The source stays intact. A verified copy remains in a **Copy-** folder under **Save to**, even if you cancel placement or the destination refuses the drop. Delete that copy when you no longer need it.
+
+Direct sharing works between the main system and a subsystem on local X11 sessions with XRes 1.2. The source must be a recognized system file manager or desktop icon manager. The target must accept Xdnd file URLs. For other applications, use **Choose files**.
+
+## Copy and paste across a screen edge
+
+Enable **Direct file sharing** as above. Also allow **Clipboard** for the other computer and enable clipboard synchronization in **Settings → Sharing** on both computers. Press **Ctrl+C** in the source file manager and cross to the other computer within 30 seconds. Crossing sends the selection automatically. Wait for **Ready to paste** before pressing **Ctrl+V** in the destination folder. Use the main keyboard for either direction.
+
+## Paste files into another computer’s file manager
+
+On each computer, allow **Files** and **Clipboard** for the other device. In **Settings → Sharing**, enable file transfers and clipboard synchronization.
+
+1. Copy local files or folders in the source file manager with **Ctrl+C**. Use Copy. Cut is unsupported.
+2. On that same computer open **Devices**, select the destination and press **Ctrl+V**. You can also use **Send copied files** in the tray for the selected device, or drop files into the transfer area.
+3. Check the recipient and file list. Choose **Send and copy**. **Send** alone saves the files without setting the remote clipboard.
+4. Wait for **Ready to paste**. On the other computer open the desired folder and press **Ctrl+V**.
+
+Tuxync saves the verified items in a new **Copy-** folder under **Save to**. They remain there after pasting. Remove that copy when you no longer need it. If you copy something else at the destination during transfer, open the received folder instead. Tuxync preserves the newer clipboard contents.
+
+Folder transfers have no fixed item count. Very large folders need memory for the transfer queue and sufficient space at the destination. If a long list of individual paths exceeds the selection message size, send their parent folder instead. Select visible items with distinct top-level names.
+
+## When dragging or pasting fails
+
+- **File paste is unavailable** — Enable both global switches for file transfers and clipboard synchronization first. The check marks in Devices alone are insufficient.
+- **Direct file sharing is missing** — Check for a local X11 session with XRes 1.2. If unavailable, use manual sending.
+- **Waiting for the separate file connection** — The mouse can work while the data connection is still opening. Check file permissions at both ends and wait for the transfer area to become available.
+- **No Copy here popup** — Keep the destination folder visible until verification finishes. Look in **Settings → Sharing → Open folder** for a verified copy if the target rejects the drop or the menu expires.
+- **Ctrl+V pastes the old selection** — Copy again in the focused file manager, cross within 30 seconds and wait for **Ready to paste**. Avoid changing the destination clipboard while waiting. The tray may also show **Files ready to paste**.
+- **Folder declined** — Check free space and write access, pick a new name and confirm both services are up to date. The destination filesystem must support publishing the folder without overwriting an existing name.
+
+## Send an update
+
+Use the same Tuxync version on every computer. When versions differ, **Devices** shows **Update required**. Input, clipboard, drag and drop and ordinary transfers pause for that computer. Other matching computers stay available.
+
+**Before updating** — While both versions still match, use **Devices → Choose files** to send the new AppImage to each subsystem. Keep a local keyboard and mouse available for the installation.
+
+**If the main system is already newer** — Allow file transfers and check **Files** for the paired computer at both ends. On the main system, select the older subsystem in **Devices** and choose **Transfer update**. Check the recipient and choose **Send**. Only the main system’s AppImage can be sent in this mode. If the main system is older or runs a native package, install the matching version locally.
+
+Tuxync checks transfer integrity with SHA-256. It never runs a received file.
+
+On the receiver, verify the source, allow execution in file properties and open the newer AppImage while Tuxync is running. See **Preferences → Update and reconnect**.
+
+# Network
+## Find a missing computer
+
+Check that the other computer is a **Subsystem**, its advertisement setting is on in **Settings → Preferences**, and both computers show addresses in **Settings → Network**. Select **Scan** under **Add device**. Discovery runs every eight seconds on active IPv4 broadcast interfaces.
+
+If Wi-Fi client isolation or a router blocks broadcasts, try the address and TCP port directly. Client isolation can also prevent direct connections.
+
+## Choose ports
+
+Automatic mode prefers TCP 24830 on the subsystem and UDP 24831 for discovery. The values above the controls show the actual ports. If the defaults are occupied, Tuxync tries an available port. A manual port must be between 1024 and 65535. Only the subsystem sets the listening TCP port. Use the same custom UDP port on every computer. **Use automatic ports** resets the fields. Choose **Apply ports** to restart connections.
+
+## Check Network or Connection refused
+
+**Check Network** means a required port is unavailable. Check listed interfaces, current addresses and bound ports. If a custom port is busy, choose another or use automatic ports. **Connection refused** can occur if the subsystem service is stopped or its port has changed. Check its current endpoint before retrying. When an address changes, use **Add device** with the current address and port. Verify any pairing prompt again.
+
+## Allow one main system through UFW
+
+On the subsystem, open **UFW firewall**. Choose its network interface and enter the main system's IPv4 address. Choose **Review rules** and check both rules before authorizing each system prompt. This requires UFW and PolicyKit. Ethernet and Wi-Fi may use different source addresses.
+
+Check **Remove matching rules instead** to remove obsolete rules before changing ports. Keep the firewall enabled. Do not forward these ports on your router.
+
+# Preferences
+## Role and visibility
+
+In **Settings → Preferences → Role**, choose **Main system** on the computer with the physical keyboard and mouse. Choose **Subsystem** on the receiving computer. A role change restarts connections. Only the main system has **Add device**, layout editing and the emergency key setting.
+
+**Advertise subsystem and accept pairing requests** makes the subsystem discoverable on the local network. Turn it off for **Private** mode after pairing. Previously trusted computers can still connect. Use **Pause** or **Revoke** to stop a trusted connection.
+
+## Switching between screens
+
+Choose a key from **F1** through **F12** and press Enter. That key is reserved while controlling a subsystem. **Emergency Return** brings the keyboard and mouse back to the main system. The header shows the selected function key. If you switch by accident, see **Displays → Advanced switching** on the main system.
+
+## Startup and recovery
+
+**Start service at login** uses desktop autostart. It starts the background service. Open the application separately to access the window and tray. Keep the AppImage at the same path. If you move it, turn the setting off and on again from its new location.
+
+Closing the window keeps the service running. Reopen Tuxync from your menu or tray. **Stop service** ends connections and closes this instance.
+
+Press the configured emergency key, normally **F12**, to return control. If a peer is offline, check its power, network, pause state and input permissions. The main system retries saved addresses. After an address or port change, it can also try recently advertised endpoints on the local network with the same hostname. It verifies the paired certificate before saving the new endpoint. Keep discovery enabled for this fallback. If discovery is blocked or the hostname also changed, use **Add device** with the current address.
+
+## Update and reconnect
+
+Use **About → Check for updates** in the installed AppImage to contact GitHub. If a newer stable release is available, Tuxync verifies its download and restarts automatically. This requires internet access only for the check and download. Update each computer separately. For offline updates, use the steps below.
+
+Finish transfers and pairing. Leave the old service running and open the trusted newer AppImage. Check the installed path and choose **Update and reconnect**. Cancel keeps the old version running. The update button remains at the bottom of the new window. Update one computer at a time, starting with the main system.
+
+The new process starts before the old service exits. Control briefly returns to the main system during reconnection. Release keys and mouse buttons before updating. Pairing, settings and the installed path are preserved. On Wayland, grant desktop access again in **Sharing**. The updater replaces the installed file and closes the previous window. Opening the same version again brings its window forward and offers a pending update again. If the footer shows different **Window** and **Service** versions, the service is still running the version shown next to **Service**. Open the received AppImage directly and confirm the update. A menu shortcut may still launch the old file. If an older window cannot be identified safely, close the one marked **Service stopped**. Check **Service version** and wait for **Online** before crossing the edge.
+
+This workflow requires a running AppImage with version reporting. Use files owned by your account and a writable installation folder. A received file is never executed automatically.
+
+## Back up switching and network preferences
+
+Open **Settings → Preferences → Switching and network**. Choose **Export preferences** to save a JSON copy of the emergency key, the two edge settings and both network port settings. The file excludes device identities, passwords, trust, permissions, paths and layouts. Use **Displays → Layout backup** for screen arrangements.
+
+Choose **Import preferences** to review the values before applying them. **Restore defaults** resets these five values to F12, two mouse movements, zero blocked pixels and automatic ports. Both actions keep your role, authorized computers and sharing permissions. Finish transfers before changing ports. A port change interrupts connections and may require new firewall rules.
+
+## Tray menu
+
+**Open Tuxync** brings back the window. Hover over the tray icon for connection names. If your desktop has no tray, launch Tuxync again to manage the running service.
+
+**Devices** shows the number of connected computers and opens the device list. **Keyboard and mouse**, **Clipboard** and **File transfers** toggle global access. Each computer still needs its own permissions.
+
+**Send copied files** appears when the selected device has file clipboard access and a data connection. It opens the confirmation dialog. **Help** opens this offline guide.
+
+**Pause all devices** disconnects trusted computers. Select **Resume** for each computer you want to reconnect in **Devices**. **Quit Tuxync** stops the service and closes the window.
+
+## Diagnostics
+
+The bottom of the window shows the application version. Check **Settings → Preferences → Service version** for the running background service. In **Devices**, hover over **Online** to see the other service version. Older releases may show no version. **Settings → Preferences** shows the local SHA-256 certificate fingerprint, hostname, screen count and traffic counters for active connections. The counters can decrease when connections close. **Round trip** in Devices measures network response time, excluding physical mouse and display delays.
+
+If the banner says **Service stopped**, reopen Tuxync. If the window and service versions differ, open the latest AppImage and see **Update and reconnect**. For **Input unavailable on this display**, check the desktop session on both computers. X11 requires XI2 and XTest. For Wayland permissions on either computer, see **Sharing**. Never share private key files.
+
+Open **Help** or press **F1** on any main tab. Search works offline. Enter words such as **empty folder** or **Copy here** to see matching sections. Clear the search to return to the full guide.
+
+
+## About Tuxync
+
+Choose **About** next to **Help** or press **Alt+A** to check the application version, visit PacmanicS.com or read the license offline with **View license**. Open **Settings → Preferences** to check the service version and input backend.

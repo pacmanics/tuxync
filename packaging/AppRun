@@ -1,0 +1,20 @@
+#!/bin/sh
+set -eu
+root=$(dirname "$(readlink -f "$0")")
+if [ -n "${APPIMAGE:-}" ] && [ -x "$APPIMAGE" ]; then
+    export TUXYNC_APPIMAGE="$APPIMAGE"
+fi
+# The bundled Debian openssl executable needs a configuration for certificate creation.
+if [ -z "${OPENSSL_CONF:-}" ] && [ ! -r /usr/lib/ssl/openssl.cnf ]; then
+    for config in /etc/ssl/openssl.cnf /etc/pki/tls/openssl.cnf "$root/usr/share/tuxync/openssl.cnf"; do
+        if [ -r "$config" ]; then
+            export OPENSSL_CONF="$config"
+            break
+        fi
+    done
+fi
+export PATH="$root/usr/bin:/usr/bin:/bin"
+export LD_LIBRARY_PATH="$root/usr/lib"
+export QT_PLUGIN_PATH="$root/usr/plugins"
+unset QT_QPA_PLATFORM_PLUGIN_PATH
+exec "$root/usr/bin/tuxync" "$@"

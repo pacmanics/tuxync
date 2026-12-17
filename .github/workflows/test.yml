@@ -1,0 +1,17 @@
+name: Linux
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v6
+      - run: |
+          sudo apt-get update
+          sudo apt-get install -y libei-dev libeis-dev python3-dbus python3-gi qt6-base-dev libxi-dev libxres-dev libxcb1-dev libxtst-dev libx11-dev libx11-xcb-dev ninja-build xvfb python3-xlib clang-format desktop-file-utils
+      - run: cmake -B build -G Ninja -DCMAKE_BUILD_TYPE=Release
+      - run: cmake --build build --parallel 2
+      - run: PATH=/usr/bin:$PATH ctest --test-dir build --output-on-failure
+      - run: desktop-file-validate packaging/tuxync.desktop
+      - run: clang-format --dry-run --Werror src/*.cpp src/*.h tests/*.cpp

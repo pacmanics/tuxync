@@ -1,0 +1,16 @@
+[Unit]
+Description=Tuxync input sharing
+PartOf=graphical-session.target
+After=graphical-session-pre.target
+StartLimitIntervalSec=60
+StartLimitBurst=3
+
+[Service]
+ExecStart="@service_bin@/tuxync" --service
+Restart=on-failure
+RestartSec=5
+NoNewPrivileges=yes
+UMask=0077
+
+[Install]
+WantedBy=graphical-session.target

@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128">
+  <title>Tuxync</title>
+  <circle cx="64" cy="64" r="58" fill="#102337"/>
+  <g fill="#57e0c3">
+    <path d="M5 61A59 59 0 0 1 109 26L116 19L118 46L90 43L98 35A45 45 0 0 0 19 61Z"/>
+    <path d="M123 67A59 59 0 0 1 19 102L12 109L10 82L38 85L30 93A45 45 0 0 0 109 67Z"/>
+  </g>
+  <path fill="#f7fcff" d="M39 95.225Q44 85 60 77L44 80L62 46C68 35 81 36 86 50L90 65L80 61Q78 77 89 95.225A40 40 0 0 1 39 95.225Z"/>
+  <path fill="#ffb135" d="M86 49L111 59L86 69Q81 59 86 49Z"/>
+  <circle cx="72" cy="52" r="4.3" fill="#102337"/>
+</svg>

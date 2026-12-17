@@ -1,0 +1,7 @@
+{
+    "uuid": "menu@tuxync",
+    "name": "Tuxync Menu Handoff",
+    "description": "Close the standard Cinnamon application menu when it blocks a Tuxync display crossing.",
+    "cinnamon-version": ["6.8"],
+    "version": 1
+}
