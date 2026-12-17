@@ -11,6 +11,11 @@ int main(int argc, char **argv) {
     umask(0077);
     if (geteuid() == 0)
         return 1;
+    if (argc == 5 && QByteArray(argv[1]) == "--apply-update") {
+        QCoreApplication app(argc, argv);
+        const auto args = app.arguments();
+        return Update::apply(args.at(2), args.at(3), args.at(4));
+    }
     const bool replacing = argc == 4 && QByteArray(argv[1]) == "--replace-service";
     if (!replacing && (argc != 2 || QByteArray(argv[1]) != "--service")) {
         QApplication app(argc, argv);

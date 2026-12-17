@@ -72,8 +72,8 @@ struct Link : QSslSocket {
     int port = 0;
     bool bulk = false, hello = false, approved = false, confirmed = false, live = false,
          remoteInput = false, remotePaste = false, remoteAutoCopy = false, remoteDrop = false,
-         remoteFolders = false, receivedCapabilities = false, sameVersion = false,
-         updateOnly = false;
+         remoteUpdates = false, remoteFolders = false, receivedCapabilities = false,
+         sameVersion = false, updateOnly = false;
     QJsonValue remoteFiles, clipFormats;
     quint64 sent = 0, received = 0;
     qint64 last = 0;

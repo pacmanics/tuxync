@@ -150,10 +150,13 @@ Pairings and settings stay in place. Offline installation is also supported.
 Run the same Tuxync version on all computers. Before upgrading, send the
 new AppImage to each subsystem using **Choose files**. If the main system
 has already been updated, select the older subsystem in **Devices** and
-choose **Transfer update**. File permission is required at both ends.
+choose **Send update**. One click sends the running AppImage directly
+to the selected computer’s transfer folder. File permission is required at both ends.
 Only the newer main system's AppImage can be sent while versions differ.
 Keyboard, mouse, clipboard and normal file sharing resume once versions
-match. Keep local input devices available to confirm installation.
+match. On the subsystem, select the main computer in **Devices** and enable
+**Automatically install updates** to restart without prompting after verification
+against the latest stable GitHub release. Otherwise install manually.
 
 Open a trusted newer AppImage while the existing service is running.
 Confirm the installed path and choose **Update and reconnect**. Input

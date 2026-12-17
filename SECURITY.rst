@@ -56,7 +56,8 @@ Install updates only from a trusted source. Compare the AppImage digest
 with a trusted copy of SHA256SUMS. A checksum distributed alongside a
 binary cannot establish publisher identity on its own.
 
-The optional update check contacts GitHub over HTTPS only on request.
+Tuxync contacts GitHub over HTTPS for manual checks and, with separate
+per-device permission, to verify an incoming update before restarting.
 It trusts the public pacmanics/tuxync release and verifies the stable
 tag, expected asset URL, size and GitHub-provided SHA-256 digest before
 replacement. This protects against a corrupted download. A compromise

@@ -16,6 +16,7 @@ struct Sharing : QObject {
     DesktopDrop desktop;
     QPoint dropPoint{-1, -1};
     QString dropPeer;
+    bool installRequested = false;
     bool receivingTree = false, receivingPaste = false, receivingAuto = false;
     qint64 pasteSerial = 0;
     void cancelAutomatic(QString id);
@@ -23,6 +24,7 @@ struct Sharing : QObject {
     void cancelPaste(QString id);
     QQueue<Job> queue;
     Job current;
+    Job runningImage;
     QFile source;
     QTemporaryFile *dest = nullptr;
     bool writing = false;

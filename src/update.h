@@ -5,6 +5,8 @@
 #include <QtCore>
 
 namespace Update {
+bool authorized(const QJsonObject &state, const QString &peer, const QString &version);
+int apply(QString source, QString peer, QString version);
 QString check(QString target, QString id);
 struct Release {
     QString version;

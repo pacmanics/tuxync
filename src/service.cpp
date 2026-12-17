@@ -185,6 +185,7 @@ Json Service::status() {
         p["versionMismatch"] = l->receivedCapabilities && !l->sameVersion;
         p["canSendUpdate"] = l->updateOnly && !client() && !state["launcher"].toString().isEmpty();
         p["dataConnected"] = link(l->id, true) != nullptr;
+        p["remoteUpdates"] = l->remoteUpdates;
         p["remoteFiles"] = l->remoteFiles;
         QJsonArray common;
         for (const auto &format : sharing->clipboard.formats(l->id))
@@ -258,6 +259,9 @@ void Service::refresh(bool reset) {
                          {"serviceVersion", TUXYNC_VERSION},
                          {"clipFormats", sharing->clipboard.formats(l->id)},
                          {"files", permits(l->id, "files")},
+                         {"autoUpdate", client() && permits(l->id, "files") &&
+                                            peers.value(l->id).toObject()["autoUpdate"].toBool() &&
+                                            !qEnvironmentVariableIsEmpty("TUXYNC_APPIMAGE")},
                          {"filePaste", sharing->canPaste(l->id)},
                          {"autoCopy", sharing->automatic(l->id)},
                          {"folders", true},
@@ -271,6 +275,11 @@ void Service::refresh(bool reset) {
 void Service::command(Json cmd) {
     auto op = cmd["op"].toString(), peer = cmd["id"].toString();
     auto p = peers.value(peer).toObject();
+    if (op == "updateFailed") {
+        sharing->status = "Update not installed · " + cmd["reason"].toString().left(256);
+        refresh(false);
+        return;
+    }
     if (op == "replace") {
         if (!updateBusy()) {
             for (auto s : ipc.findChildren<QLocalSocket *>()) {
@@ -397,7 +406,8 @@ void Service::command(Json cmd) {
             reconnectAttempts.remove(peer);
         } else if (op == "device") {
             auto changes = cmd["values"].toObject();
-            for (auto k : {"name", "input", "clipboard", "files", "paused", "autoCopy"})
+            for (auto k :
+                 {"name", "input", "clipboard", "files", "paused", "autoCopy", "autoUpdate"})
                 if (changes.contains(k))
                     p[k] = changes[k];
             peers[peer] = p;

@@ -78,6 +78,9 @@ def exercise(root, old, image, version):
             files.append(installed)
             nodes.append(Node(root, index))
         host, peer = nodes
+        login = peer.home / "autostart/tuxync.desktop"
+        login.parent.mkdir()
+        login.write_text(f'[Desktop Entry]\nType=Application\nName=Tuxync\nExec="{files[1]}" --service\n')
         host.send("add", address="127.0.0.1", port=peer.port)
         wait(lambda: peer.id in host.read()["pending"])
         host.send("approve", id=peer.id)
@@ -120,6 +123,8 @@ def exercise(root, old, image, version):
             received.chmod(0o700)
             update(peer, host, files[1], received, version)
         frontends[1].wait(timeout=4)
+        assert not (host.home / "autostart/tuxync.desktop").exists()
+        assert f'Exec="{files[1]}"\n' in login.read_text()
         host.fake(X.MotionNotify, x=799, y=250)
         wait(lambda: peer.root.query_pointer().root_x == 0)
         host.fake(X.KeyPress, 38)

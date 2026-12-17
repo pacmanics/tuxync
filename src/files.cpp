@@ -30,10 +30,15 @@ Files::Files() {
     actions->addWidget(&cancel);
     layout->addLayout(actions);
     connect(&sendFiles, &QPushButton::clicked, this, [this] {
-        if (state["peers"].toObject()[selected].toObject()["canSendUpdate"].toBool())
-            submit({state["launcher"].toString()});
-        else
-            submit(QFileDialog::getOpenFileNames(this, "Send files"));
+        const auto peer = state["peers"].toObject()[selected].toObject();
+        if (peer["versionMismatch"].toBool()) {
+            if (!peer["canSendUpdate"].toBool() || state["launcher"].toString().isEmpty())
+                return;
+            sendFiles.setEnabled(false);
+            send({{"op", "send"}, {"id", selected}, {"paths", Array{state["launcher"]}}});
+            return;
+        }
+        submit(QFileDialog::getOpenFileNames(this, "Send files"));
     });
     connect(&sendDir, &QPushButton::clicked, this, [this] {
         auto dir = QFileDialog::getExistingDirectory(this, "Send folder");
@@ -94,7 +99,7 @@ void Files::updateAccess() {
 
     const bool mismatch = peer["versionMismatch"].toBool();
     const bool update = peer["canSendUpdate"].toBool();
-    sendFiles.setText(update ? "Transfer update…" : "Choose files…");
+    sendFiles.setText(update ? "Send update" : "Choose files…");
     sendDir.setVisible(!mismatch);
     if (mismatch) {
         const auto versions =
@@ -102,11 +107,18 @@ void Files::updateAccess() {
                 .arg(state["serviceVersion"].toString(), peer["serviceVersion"].toString());
         if (!update)
             blocked = "Install the same version on both computers to resume sharing.";
-        dropHint.setText(versions + (blocked.isEmpty()
-                                         ? "Only the main system update can be transferred."
-                                         : blocked));
-        sendFiles.setEnabled(update && blocked.isEmpty());
-        dropHint.setEnabled(false);
+        else if (state["launcher"].toString().isEmpty())
+            blocked = "Start the main system from its AppImage to send an update.";
+        const auto destination = peer["name"].toString().left(40);
+        const auto details =
+            QString(peer["remoteUpdates"].toBool()
+                        ? "Send Tuxync %1 to %2. Tuxync restarts there after GitHub verification."
+                        : "Send Tuxync %1 to %2. Open the AppImage there to install it.")
+                .arg(state["serviceVersion"].toString(), destination);
+        dropHint.setText(blocked.isEmpty() ? details : versions + blocked);
+        const bool busy = state["updateBusy"].toBool() || !state["job"].toObject().isEmpty();
+        sendFiles.setEnabled(update && blocked.isEmpty() && !busy);
+        dropHint.setEnabled(blocked.isEmpty());
         access.hide();
         return;
     }
@@ -210,10 +222,9 @@ void Files::pasteFiles() {
 void Files::submit(QStringList paths, bool fromClipboard) {
     if (paths.isEmpty() || !sendFiles.isEnabled())
         return;
-    if (state["peers"].toObject()[selected].toObject()["versionMismatch"].toBool() &&
-        paths != QStringList{state["launcher"].toString()}) {
+    if (state["peers"].toObject()[selected].toObject()["versionMismatch"].toBool()) {
         QMessageBox::information(this, "Update required",
-                                 "Use Transfer update to send the running AppImage.");
+                                 "Use Send update to send the running AppImage.");
         return;
     }
     if (encode({{"paths", Array::fromStringList(paths)}}).size() > 1000000) {
@@ -274,7 +285,8 @@ void Files::submit(QStringList paths, bool fromClipboard) {
     dialog.exec();
 }
 void Files::dragEnterEvent(QDragEnterEvent *event) {
-    if (event->mimeData()->hasUrls() && sendFiles.isEnabled() &&
+    if (!state["peers"].toObject()[selected].toObject()["versionMismatch"].toBool() &&
+        event->mimeData()->hasUrls() && sendFiles.isEnabled() &&
         event->possibleActions().testFlag(Qt::CopyAction)) {
         event->setDropAction(Qt::CopyAction);
         event->accept();

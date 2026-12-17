@@ -52,9 +52,33 @@ int main(int argc, char **argv) {
     peer["versionMismatch"] = true;
     update();
     require(buttons().isEmpty() && visible("Install the same version"));
+    state["launcher"] = "/installed/Tuxync.AppImage";
+    state["serviceVersion"] = "2.0.0";
+    peer["serviceVersion"] = "1.0.0";
     peer["canSendUpdate"] = true;
     update();
-    require(buttons() == QStringList{"Transfer update…"} && visible("Only the main system"));
+    require(buttons() == QStringList{"Send update"} && visible("Send Tuxync 2.0.0 to Office"));
+    int sent = 0;
+    panel.send = [&](Json command) {
+        require(command == Json{{"op", "send"},
+                                {"id", "test"},
+                                {"paths", Array{"/installed/Tuxync.AppImage"}}});
+        ++sent;
+    };
+    for (auto button : panel.findChildren<QPushButton *>())
+        if (button->text() == "Send update") {
+            button->click();
+            button->click();
+        }
+    require(sent == 1 && buttons().isEmpty());
+    state["updateBusy"] = true;
+    update();
+    require(buttons().isEmpty());
+    state["updateBusy"] = false;
+    peer["remoteFiles"] = false;
+    update();
+    require(buttons().isEmpty());
+    peer["remoteFiles"] = true;
     peer["versionMismatch"] = false;
     peer["canSendUpdate"] = false;
     state["job"] =

@@ -17,6 +17,10 @@ static bool appImage(QFile &file) {
 }
 
 Sharing::Sharing(Service &s) : service(s), desktop(this), clipboard(s) {
+    // Pin the file identity before an update can replace the launcher at the same path.
+    const auto launcher = qEnvironmentVariable("TUXYNC_APPIMAGE");
+    if (!launcher.isEmpty())
+        runningImage = TransferPlan::prepare({launcher}, {}, false, false, false).jobs.value(0);
     desktop.report = [this](QString message) { status = message; };
     selectionExpiry.setSingleShot(true);
     selectionExpiry.setTimerType(Qt::PreciseTimer);
@@ -168,6 +172,10 @@ void Sharing::enqueue(QString id, QStringList paths, bool paste, bool autoCopy, 
         status = "Versions differ. Only the running main system AppImage can be sent.";
         return;
     }
+    if (update && service.updateBusy()) {
+        status = "Finish the current operation before sending an update.";
+        return;
+    }
     status = "Preparing transfer…";
     auto watcher = new QFutureWatcher<TransferPlan>(this);
     int ticket = generation, peerTicket = peerGeneration.value(id);
@@ -245,6 +253,11 @@ void Sharing::pump() {
             return;
         }
         const auto control = service.link(current.peer);
+        if (control && control->updateOnly && !runningImage.unchanged(source)) {
+            cancel(current.peer);
+            status = "The AppImage changed. Restart Tuxync before sending an update.";
+            return;
+        }
         if (!control ||
             (!control->sameVersion &&
              (!control->updateOnly || service.client() ||
@@ -282,6 +295,9 @@ void Sharing::pump() {
     if (!offered) {
         offered = true;
         Json offer{{"t", "offer"}, {"name", current.name}, {"size", current.size}};
+        if (auto control = service.link(current.peer);
+            control && control->updateOnly && control->remoteUpdates)
+            offer["installUpdate"] = true;
         if (current.pasteCount || current.treeCount) {
             offer["total"] = current.total;
             offer["offset"] = current.offset;
@@ -426,8 +442,11 @@ bool Sharing::receive(Link *l, Json m) {
             l->post({{"t", "failed"}});
             return true;
         }
-        QDir dir(
-            service.prefs.value("destination").toString(QDir::homePath() + "/Downloads/Tuxync"));
+        installRequested = control->updateOnly && m["installUpdate"].toBool() &&
+                           service.peers.value(l->id).toObject()["autoUpdate"].toBool();
+        QDir dir(installRequested ? config()
+                                  : service.prefs.value("destination")
+                                        .toString(QDir::homePath() + "/Downloads/Tuxync"));
         const bool folder = m["directory"].toBool();
         receivingTree = m.contains("treeCount");
         receivingPaste = m.contains("pasteCount");
@@ -498,7 +517,7 @@ bool Sharing::receive(Link *l, Json m) {
             }
         }
         target = dir.filePath(base);
-        if (QFileInfo(target).isSymLink() || QFileInfo::exists(target)) {
+        if (!installRequested && (QFileInfo(target).isSymLink() || QFileInfo::exists(target))) {
             status = "File already exists · " + base;
             l->post({{"t", "failed"}, {"reason", "exists"}});
             return true;
@@ -518,7 +537,8 @@ bool Sharing::receive(Link *l, Json m) {
             finishEntry(l, dir.mkdir(base));
             return true;
         }
-        dest = new QTemporaryFile(dir.filePath(".tuxync-XXXXXX"));
+        dest = new QTemporaryFile(
+            dir.filePath(installRequested ? ".incoming-update-XXXXXX" : ".tuxync-XXXXXX"));
         sender = l->id;
         if (!dest->open()) {
             cancel(sender);
@@ -550,11 +570,28 @@ bool Sharing::receive(Link *l, Json m) {
             auto control = service.link(l->id);
             if (ok && control && control->updateOnly)
                 ok = dest->seek(0) && appImage(*dest);
-            ok = ok && control && dest->rename(target);
+            if (installRequested) {
+                target = dest->fileName();
+                ok = ok && control && control->updateOnly && service.client() &&
+                     service.permits(l->id, "files") &&
+                     service.peers.value(l->id).toObject()["autoUpdate"].toBool();
+            } else {
+                ok = ok && control && dest->rename(target);
+            }
             dest->setAutoRemove(!ok);
             delete dest;
             dest = nullptr;
             finishEntry(l, ok);
+            if (ok && installRequested) {
+                const auto launcher = qEnvironmentVariable("TUXYNC_APPIMAGE");
+                if (QProcess::startDetached(launcher,
+                                            {"--apply-update", target, l->id, control->version}))
+                    status = "Checking update against GitHub…";
+                else {
+                    QFile::remove(target);
+                    status = "Update installer could not start.";
+                }
+            }
             return true;
         }
         if (t != "data")

@@ -33,6 +33,24 @@ int main() {
         data["assets"] = QJsonArray{invalid};
         require(release(data).version.isEmpty());
     }
+    QJsonObject peer{{"online", true},
+                     {"files", true},
+                     {"remoteFiles", true},
+                     {"autoUpdate", true},
+                     {"serviceVersion", "1.1.0"}};
+    QJsonObject state{{"client", true},
+                      {"files", true},
+                      {"launcher", "/test.AppImage"},
+                      {"serviceVersion", "1.0.1"},
+                      {"peers", QJsonObject{{"host", peer}}}};
+    require(authorized(state, "host", "1.1.0"));
+    require(!authorized(state, "host", "1.2.0"));
+    for (auto key : {"online", "files", "remoteFiles", "autoUpdate"}) {
+        auto denied = peer;
+        denied.remove(key);
+        state["peers"] = QJsonObject{{"host", denied}};
+        require(!authorized(state, "host", "1.1.0"));
+    }
     require(newer("2.0.0", "1.9.9"));
     require(!newer("1.0.0", "1.0.0"));
     require(!newer("1.1.0-rc.1", "1.0.0"));

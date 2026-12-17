@@ -3,6 +3,7 @@
 
 #include "about.h"
 #include "appearance.h"
+#include "autostart.h"
 #include "checkbox.h"
 #include "editor.h"
 #include "files.h"
@@ -13,15 +14,6 @@
 // A detached service needs its own AppImage mount after the frontend exits.
 static QString launcher() {
     return qEnvironmentVariable("TUXYNC_APPIMAGE", QCoreApplication::applicationFilePath());
-}
-
-static QString desktopLauncher() {
-    auto path = launcher();
-    path.replace('%', "%%");
-    path.replace("\\", "\\\\\\\\");
-    for (QChar c : QString("\"$`"))
-        path.replace(c, QString("\\\\") + c);
-    return path;
 }
 
 class Window : public QWidget {
@@ -98,6 +90,8 @@ class Window : public QWidget {
                 menu.setEnabled(true);
                 if (error.isEmpty()) {
                     qputenv("TUXYNC_APPIMAGE", QFile::encodeName(installed));
+                    Autostart::migrate(installed);
+                    refreshAutostart();
                     banner.setText("Connecting to the updated service…");
                 }
                 socket.connectToServer(runtime());
@@ -308,6 +302,14 @@ class Window : public QWidget {
             send({{"op", "device"}, {"id", id}, {"values", Json{{"autoCopy", on}}}});
         });
         permissionsRow->addStretch();
+        auto updates = new CheckBox(
+            "Automatically install updates from this computer after GitHub verification");
+        updates->setToolTip(
+            "Requires file sharing and internet access. Tuxync restarts without prompting.");
+        personal["autoUpdate"] = updates;
+        panel->addWidget(updates);
+        connect(updates, &QCheckBox::clicked, this,
+                [this](bool on) { change({{"autoUpdate", on}}); });
         sharedFormats.setObjectName("muted");
         panel->addWidget(&sharedFormats);
         panel->addWidget(&files, 1);
@@ -664,6 +666,15 @@ class Window : public QWidget {
         }
         applyPreferences(*data, "Apply imported preferences?");
     }
+    CheckBox autoStart{"Start Tuxync at login"};
+    QString loginTarget;
+    void refreshAutostart() {
+        autoStart.setChecked(Autostart::enabled(loginTarget));
+        autoStart.setEnabled(!loginTarget.isEmpty());
+        autoStart.setToolTip("Open Tuxync and start sharing after desktop login."
+                             "\n" +
+                             loginTarget);
+    }
     void settingsPage() {
         auto box = page(settings, "Preferences");
         preferences = new QFormLayout;
@@ -681,23 +692,18 @@ class Window : public QWidget {
             if (escape.value() != state["escape"].toInt(12))
                 prefs({{"escape", escape.value()}});
         });
-        auto autoStart = new CheckBox("Start service at login");
-        box->addWidget(autoStart);
-        auto dir = QStandardPaths::writableLocation(QStandardPaths::ConfigLocation) + "/autostart";
-        auto path = dir + "/tuxync.desktop";
-        autoStart->setChecked(QFile::exists(path));
-        connect(autoStart, &QCheckBox::clicked, this, [=, this](bool on) {
-            if (!(on ? (QDir().mkpath(dir) &&
-                        save(path,
-                             QString("[Desktop Entry]\nType=Application\nName=Tuxync\nExec=\"%1\" "
-                                     "--service\n")
-                                 .arg(desktopLauncher())
-                                 .toUtf8()))
-                     : QFile::remove(path))) {
-                autoStart->setChecked(!on);
-                QMessageBox::warning(this, "Autostart", "Could not update login settings.");
+        box->addWidget(&autoStart);
+        autoStart.setEnabled(false);
+        connect(&autoStart, &QCheckBox::clicked, this, [this](bool on) {
+            if (!Autostart::setEnabled(loginTarget, on)) {
+                QMessageBox::warning(this, "Autostart",
+                                     "Could not update the login entry. Check the installed "
+                                     "application and your configuration folder permissions.");
             }
+            refreshAutostart();
         });
+        connect(&settings, &QTabWidget::currentChanged, this, [this] { refreshAutostart(); });
+        connect(&tabs, &QTabWidget::currentChanged, this, [this] { refreshAutostart(); });
         diagnostic.setTextFormat(Qt::PlainText);
         diagnostic.setTextInteractionFlags(Qt::TextSelectableByMouse);
         box->addWidget(&diagnostic);
@@ -736,6 +742,14 @@ class Window : public QWidget {
         bool setup = client && (!initial && !state.value("client").toBool());
         const auto previousPaste = state["pasteSerial"].toInteger();
         state = s;
+        if (initial) {
+            loginTarget = s.value("launcher").toString();
+            if (loginTarget.isEmpty())
+                loginTarget = launcher();
+            if (s["serviceVersion"] == TUXYNC_VERSION)
+                Autostart::migrate(loginTarget);
+            refreshAutostart();
+        }
         const int tcp = s["tcpPort"].toInt(), discovery = s["udpPort"].toInt();
         const bool canAdvertise = tcp && discovery && s["visible"].toBool(true);
         QStringList interfaces;
@@ -906,6 +920,7 @@ class Window : public QWidget {
         }
         files.sync(s, selected);
         showFormats(peers.value(selected).toObject());
+        personal["autoUpdate"]->setVisible(client && !s["launcher"].toString().isEmpty());
         personal["autoCopy"]->setVisible(s["fileSwitch"].toBool());
         if (!initial && s["pasteSerial"].toInteger() > previousPaste && tray.isVisible())
             tray.showMessage("Files ready to paste", "Press Ctrl+V in the destination folder.",

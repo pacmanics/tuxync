@@ -182,9 +182,9 @@ Use the same Tuxync version on every computer. When versions differ, **Devices**
 
 **Before updating** — While both versions still match, use **Devices → Choose files** to send the new AppImage to each subsystem. Keep a local keyboard and mouse available for the installation.
 
-**If the main system is already newer** — Allow file transfers and check **Files** for the paired computer at both ends. On the main system, select the older subsystem in **Devices** and choose **Transfer update**. Check the recipient and choose **Send**. Only the main system’s AppImage can be sent in this mode. If the main system is older or runs a native package, install the matching version locally.
+**If the main system is already newer** — Allow file transfers and check **Files** for the paired computer at both ends. On the main system, select the older subsystem in **Devices** and check the recipient and version shown above **Send update**. One click sends the running AppImage directly to that computer’s transfer folder. No file selection is needed. For automatic installation, select the main computer in **Devices** on the subsystem and enable **Automatically install updates**. Tuxync checks the file against the latest stable GitHub release over HTTPS and restarts without prompting. Automatic updates use temporary storage and leave no copy in the transfer folder. Failed verification cancels installation. Without this permission, the file is saved only. Only the main system’s AppImage can be sent in this mode. If the main system is older or runs a native package, install the matching version locally.
 
-Tuxync checks transfer integrity with SHA-256. It never runs a received file.
+Tuxync checks transfer integrity with SHA-256. Ordinary file transfers never trigger installation.
 
 On the receiver, verify the source, allow execution in file properties and open the newer AppImage while Tuxync is running. See **Preferences → Update and reconnect**.
 
@@ -222,7 +222,7 @@ Choose a key from **F1** through **F12** and press Enter. That key is reserved w
 
 ## Startup and recovery
 
-**Start service at login** uses desktop autostart. It starts the background service. Open the application separately to access the window and tray. Keep the AppImage at the same path. If you move it, turn the setting off and on again from its new location.
+**Start Tuxync at login** opens the window and starts the service when you sign in to your Linux desktop after a reboot. Enable it separately on each computer. The tray icon appears on desktops that support it. Check **Devices** for the connection status. Hover over the setting to check the executable path. Keep the AppImage in a permanent location that is available at login. If the file moves or startup is disabled in your desktop settings, reopen the installed copy and enable the setting again.
 
 Closing the window keeps the service running. Reopen Tuxync from your menu or tray. **Stop service** ends connections and closes this instance.
 
@@ -236,7 +236,7 @@ Finish transfers and pairing. Leave the old service running and open the trusted
 
 The new process starts before the old service exits. Control briefly returns to the main system during reconnection. Release keys and mouse buttons before updating. Pairing, settings and the installed path are preserved. On Wayland, grant desktop access again in **Sharing**. The updater replaces the installed file and closes the previous window. Opening the same version again brings its window forward and offers a pending update again. If the footer shows different **Window** and **Service** versions, the service is still running the version shown next to **Service**. Open the received AppImage directly and confirm the update. A menu shortcut may still launch the old file. If an older window cannot be identified safely, close the one marked **Service stopped**. Check **Service version** and wait for **Online** before crossing the edge.
 
-This workflow requires a running AppImage with version reporting. Use files owned by your account and a writable installation folder. A received file is never executed automatically.
+This workflow requires a running AppImage with version reporting. Use files owned by your account and a writable installation folder. Automatic installation requires separate permission and internet access.
 
 ## Back up switching and network preferences
 

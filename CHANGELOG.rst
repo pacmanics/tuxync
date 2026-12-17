@@ -1,6 +1,20 @@
 Release notes
 =============
 
+1.0.1
+-----
+
+* Send the running AppImage to the selected older subsystem in one click.
+  Show the recipient and version before sending. Refuse to send a launcher
+  that has been replaced since the service started.
+* Allow a subsystem to verify updates from a selected main system against
+  the latest public GitHub release and restart without another prompt.
+
+* Start the window and service together at desktop login. Use the running
+  service's installed AppImage path when configuring startup from an update.
+* Migrate service-only login entries and detect missing executables and
+  disabled desktop entries.
+
 1.0.0
 -----
 

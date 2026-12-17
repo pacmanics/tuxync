@@ -1,6 +1,7 @@
 """Run with the current AppImage and a lower-version build of the same sources."""
 from contextlib import ExitStack
 from pathlib import Path
+import shutil
 import sys
 import tempfile
 
@@ -10,6 +11,8 @@ from upgrade import digest
 
 def exercise(root, main, subsystem, newer_main):
     with ExitStack() as stack:
+        if newer_main:
+            main = Path(shutil.copy2(main, root / "Installed main.AppImage"))
         sys.argv[1] = str(main)
         host = Node(root, 0)
         stack.callback(host.close)
@@ -41,6 +44,12 @@ def exercise(root, main, subsystem, newer_main):
         wait(target.exists, 30)
         assert not target.stat().st_mode & 0o111 and digest(target) == digest(main)
         wait(lambda: "Sent and verified" in host.read()["transfer"])
+        wait(lambda: not host.read()["updateBusy"])
+        replacement = Path(shutil.copy2(subsystem, root / "replacement"))
+        replacement.replace(main)
+        host.send("send", id=peer.id, paths=[str(main)])
+        wait(lambda: "AppImage changed" in host.read()["transfer"])
+        assert list(target.parent.iterdir()) == [target]
 
 
 if __name__ == "__main__":

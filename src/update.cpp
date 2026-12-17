@@ -78,8 +78,18 @@ bool Update::takeOver(const QString &id, const QString &version) {
     return old.state() == QLocalSocket::UnconnectedState || old.waitForDisconnected(2000);
 }
 namespace Update {
+bool authorized(const Json &state, const QString &peer, const QString &version) {
+    auto device = state["peers"].toObject()[peer].toObject();
+    return state["client"].toBool() && state["files"].toBool() &&
+           !state["launcher"].toString().isEmpty() && !state["controlling"].toBool() &&
+           device["online"].toBool() && !device["paused"].toBool() && device["files"].toBool() &&
+           device["remoteFiles"].toBool() && device["autoUpdate"].toBool() &&
+           device["serviceVersion"] == version &&
+           newer(version, state["serviceVersion"].toString());
+}
+
 static QString replace(QString source, QString target, QString id, QString version,
-                       QString expected) {
+                       QString expected, Release verified = {}, QString peer = {}) {
     QLockFile guard(runtime() + ".update");
     if (!guard.tryLock())
         return "Another update is already running.";
@@ -97,6 +107,8 @@ static QString replace(QString source, QString target, QString id, QString versi
     if (!image(from) || !image(installed) || !target.endsWith(".AppImage", Qt::CaseInsensitive))
         return "Use a personal, non-shared AppImage file. Check file permissions.";
     const bool copy = source != target;
+    if (!verified.digest.isEmpty() && (!copy || from.size() != verified.size))
+        return "Unexpected AppImage size.";
     QString temporary;
     auto cleanup = qScopeGuard([&] {
         if (!temporary.isEmpty())
@@ -123,12 +135,21 @@ static QString replace(QString source, QString target, QString id, QString versi
         QCryptographicHash check(QCryptographicHash::Sha256);
         if (!staging.flush() || !staging.seek(0) || !check.addData(&staging) ||
             hash.result() != check.result() ||
+            (!verified.digest.isEmpty() && check.result() != verified.digest) ||
             !staging.setPermissions(QFile::ReadOwner | QFile::WriteOwner | QFile::ExeOwner) ||
             fsync(staging.handle()))
             return "AppImage verification failed.";
         temporary = staging.fileName();
         staging.setAutoRemove(false);
         staging.close();
+        if (!peer.isEmpty()) {
+            QLocalSocket latest;
+            auto current = snapshot(latest);
+            if (current["id"] != id || current["launcher"] != target ||
+                current["serviceVersion"] != version || busy(current) ||
+                !authorized(current, peer, expected))
+                return "Connection, activity or permissions changed.";
+        }
         if (!swapFiles())
             return "Cannot safely replace the installed AppImage on this filesystem.";
     }
@@ -223,17 +244,50 @@ static bool fetch(QNetworkAccessManager &network, QUrl url, QIODevice &output, q
     return false;
 }
 
-QString check(QString target, QString id) {
-    QNetworkAccessManager network;
+static Release latest(QNetworkAccessManager &network) {
     QBuffer metadata;
     metadata.open(QIODevice::WriteOnly);
     if (!fetch(network, QUrl("https://api.github.com/repos/pacmanics/tuxync/releases/latest"),
                metadata, 1048576))
-        return "Cannot check GitHub. Check your connection or try again after a public release is "
-               "available.";
-    auto candidate = release(QJsonDocument::fromJson(metadata.data()).object());
+        return {};
+    return release(QJsonDocument::fromJson(metadata.data()).object());
+}
+
+int apply(QString source, QString peer, QString version) {
+    if (QFileInfo(source).absolutePath() != config() ||
+        !QRegularExpression(R"(\A[.]incoming-update-[A-Za-z0-9]{6}\z)")
+             .match(QFileInfo(source).fileName())
+             .hasMatch())
+        return 1;
+    auto cleanup = qScopeGuard([&] { QFile::remove(source); });
+    QLocalSocket connection;
+    const auto state = snapshot(connection);
+    const auto target = qEnvironmentVariable("TUXYNC_APPIMAGE");
+    if (state["launcher"] != target || state["serviceVersion"] != TUXYNC_VERSION ||
+        !authorized(state, peer, version))
+        return 1;
+    const bool reopen = QFileInfo::exists(runtime() + ".ui-" + TUXYNC_VERSION + ".lock");
+    QNetworkAccessManager network;
+    const auto candidate = latest(network);
+    QString error = "Cannot match this version to the latest stable GitHub release.";
+    if (candidate.version == version)
+        error = replace(source, target, state["id"].toString(), TUXYNC_VERSION, version, candidate,
+                        peer);
+    if (error.isEmpty()) {
+        if (reopen)
+            QProcess::startDetached(target, {});
+        return 0;
+    }
+    connection.write(encode({{"op", "updateFailed"}, {"reason", error}}));
+    connection.waitForBytesWritten(1000);
+    return 1;
+}
+
+QString check(QString target, QString id) {
+    QNetworkAccessManager network;
+    auto candidate = latest(network);
     if (candidate.version.isEmpty())
-        return "The public release has no verifiable x86-64 AppImage.";
+        return "Cannot verify the latest GitHub release. Check your connection and try again.";
     if (!newer(candidate.version, TUXYNC_VERSION))
         return "Tuxync is up to date.";
     QTemporaryFile file(QFileInfo(target).absolutePath() + "/.tuxync-download-XXXXXX");
@@ -243,6 +297,6 @@ QString check(QString target, QString id) {
         hash.result() != candidate.digest)
         return "Download or verification failed. The installed AppImage has not changed.";
     file.close();
-    return replace(file.fileName(), target, id, TUXYNC_VERSION, candidate.version);
+    return replace(file.fileName(), target, id, TUXYNC_VERSION, candidate.version, candidate);
 }
 } // namespace Update

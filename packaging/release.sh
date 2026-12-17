@@ -13,6 +13,7 @@ packaging/appimage.sh --portable
 python3 -B tests/launcher.py
 image="$out/Tuxync-x86_64.AppImage"
 xvfb-run -a python3 -B tests/appimage.py "$image"
+python3 -B tests/login.py "$image"
 TUXYNC_TEST_CLIPBOARD="$out/build/test-clipboard" python3 -B tests/session.py "$image"
 "$out/build/layout-test"
 "$out/build/transfer-plan-test"

@@ -1,5 +1,5 @@
 pkgname=tuxync
-pkgver=1.0.0
+pkgver=1.0.1
 pkgrel=1
 pkgdesc="Multi-computer software KVM for Linux – share a keyboard, mouse, clipboard and files over Wi-Fi or Ethernet"
 arch=('x86_64')

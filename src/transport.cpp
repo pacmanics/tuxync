@@ -251,6 +251,7 @@ bool Service::receive(Link *l, Json m) {
         l->remoteFiles = m["files"];
         l->remotePaste = m["filePaste"].toBool();
         l->remoteAutoCopy = m["autoCopy"].toBool();
+        l->remoteUpdates = m["autoUpdate"].toBool();
         l->remoteFolders = m["folders"].toBool();
         l->remoteDrop = m["directDrop"].toBool();
         if (!l->remoteAutoCopy || !l->remoteDrop)
